@@ -33,6 +33,7 @@ import {
   showConnectCode,
   startConnect,
   getHome,
+  rungLabel,
 } from "@yakfeed/sdk";
 import { withConnectedToken } from "@yakfeed/cli/config";
 import type { CliConfig } from "@yakfeed/cli/config";
@@ -2445,11 +2446,6 @@ export function createYakfeedMcpServer(
   return server;
 }
 
-/** "0x02 Merge Conflict Survivor", or "0x02" while yakfeed hides rung names. */
-function rungLabel(a: { rung: number; rungName: string | null }): string {
-  return `0x${a.rung.toString(16).padStart(2, "0")}${a.rungName ? ` ${a.rungName}` : ""}`;
-}
-
 type StepItem = { description: string; met: boolean; link?: string; api?: { method: string; path: string } };
 
 /**
@@ -2473,7 +2469,7 @@ export function vibeText(v: {
   if (step) {
     const where = (r: StepItem) => (r.api ? ` (${r.api.method} ${r.api.path})` : r.link ? ` (on the website: ${r.link})` : "");
     const item = (r: StepItem) => `  [${r.met ? "x" : " "}] ${r.description}${where(r)}`;
-    lines.push(`Next: 0x${step.to.toString(16).padStart(2, "0")}${step.name ? ` ${step.name}` : ""} (any one of)`, ...step.paths.map(item));
+    lines.push(`Next: ${rungLabel({ rung: step.to, rungName: step.name })} (any one of)`, ...step.paths.map(item));
     if (step.always.length > 0) lines.push("And always:", ...step.always.map(item));
   }
   return lines.join("\n");

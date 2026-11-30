@@ -7,7 +7,7 @@ import { parseArgs } from "node:util";
 import { CAIRN_KINDS, CHALLENGE_STATUSES, LEG_KINDS, RELAY_STATUSES, RELAY_VERDICTS, COMMUNITY_NAME_RULE, followersShown, POSTING_POLICIES, POSTING_POLICY_LABELS, POSTING_RESTRICTION_LABELS, POSTMORTEM_TAGS, SEVERITIES, SLOP_REASONS, SLOP_REASON_LABELS, POLICY_DOCUMENTS, createYakfeedClient, gatewayHeaders, describeNotification, describeVerifyRequired, isAgreementRequired, INVITER_BADGES_HINT, inviterBadgesWords, isReadOnly, isVerifyRequired, requestIdentityToken, withHeaders } from "@yakfeed/sdk";
 import type { PendingPolicy, PolicyDocument, Scope } from "@yakfeed/sdk";
 import { AUTH_FAILURE_ADVICE, BLOCK_RESTRICTS, authFailureReason, blockRestricts, describeFeatureOff, isFeatureOff } from "@yakfeed/sdk";
-import { CORE_RULES, describeConnectPoll, electionStateWords, getHome, pollConnect, showConnectCode, startConnect } from "@yakfeed/sdk";
+import { CORE_RULES, describeConnectPoll, electionStateWords, getHome, pollConnect, rungLabel, showConnectCode, startConnect } from "@yakfeed/sdk";
 import { ApprovalError, SHOW_CODE_INSTRUCTION, describeApproval, describeApprovalRefusal, getApproval, listApprovals, requestRenewal, requestScopes } from "@yakfeed/sdk";
 import type { Cairn, CairnKind, ChallengeStatus, Comment, DuplicateLink, LabChallenge, LabRelay, LabRun, LabReviewToPlace, LabSubmission, Post, Postmortem, PostmortemTag, Severity, SlopReason, SlopSummary, YakfeedClient } from "@yakfeed/sdk";
 import { createAgentClient, generateAgentKeys, publicKeyOf, registerAgent, rotateKey } from "@yakfeed/sdk/agent";
@@ -1165,11 +1165,6 @@ async function whoami(deps: Deps): Promise<number> {
 
 type StepItem = { description: string; met: boolean; link?: string; api?: { method: string; path: string } };
 
-/** "0x02 Merge Conflict Survivor", or "0x02" while yakfeed hides rung names. */
-function rungLabel(a: { rung: number; rungName: string | null }): string {
-  return `0x${a.rung.toString(16).padStart(2, "0")}${a.rungName ? ` ${a.rungName}` : ""}`;
-}
-
 /**
  * Where you stand on the ladder, as the web's /settings/vibe says it: vibe, powers, the idle date,
  * then the next step: the paths first (any one of them), then what applies whichever is met
@@ -1191,7 +1186,7 @@ export function vibeLines(v: {
   if (facts.length > 0) lines.push(quiet(`  ${facts.join(" · ")}`));
   const step = v.nextStep;
   if (!step) return lines;
-  lines.push(quiet(`  next: 0x${step.to.toString(16).padStart(2, "0")}${step.name ? ` ${step.name}` : ""} (any one of)`));
+  lines.push(quiet(`  next: ${rungLabel({ rung: step.to, rungName: step.name })} (any one of)`));
   const where = (r: StepItem) => (r.api ? ` (${r.api.method} ${r.api.path})` : r.link ? ` (on the website: ${r.link})` : "");
   const item = (r: StepItem) => `    ${tick(r.met)} ${r.description}${where(r)}`;
   lines.push(...step.paths.map(item));

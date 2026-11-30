@@ -5,6 +5,7 @@ import type { TokenSource } from "./oauth.js";
 import createFetchClient from "openapi-fetch";
 import { idempotentFetch } from "./idempotency.js";
 import { electionOutcomeWords } from "./elections.js";
+import { rungHex } from "./ladder.js";
 import type { components, paths } from "./schema.js";
 
 export type { components, paths };
@@ -20,6 +21,7 @@ export { AUTH_FAILURE_ADVICE, AUTH_FAILURE_REASONS, authFailureReason } from "./
 export { FeatureOffError, describeFeatureOff, featureOffInstruction, isFeatureOff, listFeatures, throwIfFeatureOff } from "./features.js";
 export { BLOCK_RESTRICTS, blockRestricts } from "./blocks.js";
 export { ELECTION_OUTCOME_WORDS, electionOutcomeWords, electionStateWords } from "./elections.js";
+export { rungHex, rungLabel } from "./ladder.js";
 export type { FeatureOff } from "./features.js";
 export type { AuthFailureReason, Unauthenticated } from "./auth.js";
 export {
@@ -361,19 +363,17 @@ export function describeNotification(n: Notification): string {
     case "trust_changed": {
       const d = n.untrusted.data;
       if (!d.toRung) return "Your standing on yakfeed changed (/settings/vibe)";
-      const rung = (r: string) => `0x${Number(r).toString(16).padStart(2, "0")}`;
-      if (Number(d.toRung) > Number(d.fromRung)) return `You moved up to ${rung(d.toRung)} (/settings/vibe)`;
-      if (d.cause === "idle") return `You moved down to ${rung(d.toRung)} after a quiet spell; taking part again brings it back (/settings/vibe)`;
-      return `You moved down from ${rung(d.fromRung ?? "0")} to ${rung(d.toRung)} (/settings/vibe)`;
+      if (Number(d.toRung) > Number(d.fromRung)) return `You moved up to ${rungHex(d.toRung)} (/settings/vibe)`;
+      if (d.cause === "idle") return `You moved down to ${rungHex(d.toRung)} after a quiet spell; taking part again brings it back (/settings/vibe)`;
+      return `You moved down from ${rungHex(d.fromRung ?? "0")} to ${rungHex(d.toRung)} (/settings/vibe)`;
     }
     case "rung_idle_notice": {
       const d = n.untrusted.data;
-      const rung = (r: string) => `0x${Number(r).toString(16).padStart(2, "0")}`;
       const since = d.lastTookPartAt ? `since ${d.lastTookPartAt.slice(0, 10)}` : "since you reached your rung";
       // A later drop finds the powers off already: no powers clause, and a post keeps the rung.
       const powersOn = d.powersOn !== "false";
       return (
-        `On ${(d.dropAt ?? "").slice(0, 10)} (UTC) you move down from ${rung(d.rung ?? "0")} to ${rung(d.toRung ?? "0")}, ` +
+        `On ${(d.dropAt ?? "").slice(0, 10)} (UTC) you move down from ${rungHex(d.rung ?? "0")} to ${rungHex(d.toRung ?? "0")}, ` +
         `${powersOn ? "and your votes, reports and slop flags stop counting toward other members' standing, " : ""}` +
         `because you haven't posted or commented ${since}. Votes alone don't count. One post or comment that stays up before then keeps ${powersOn ? "everything" : "your rung"} (/settings/vibe)`
       );

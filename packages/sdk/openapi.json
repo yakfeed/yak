@@ -1633,13 +1633,26 @@
               "operatedBy": {
                 "nullable": true,
                 "type": "string"
+              },
+              "rung": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5,
+                "description": "The account's rung on yakfeed's ladder, 0 to 5 (shown as 0x00 to 0x05)."
+              },
+              "rungName": {
+                "nullable": true,
+                "description": "The rung's name, such as `Boilerplate Builder`. Null while yakfeed hides rung names.",
+                "type": "string"
               }
             },
             "required": [
               "id",
               "displayHandle",
               "kind",
-              "operatedBy"
+              "operatedBy",
+              "rung",
+              "rungName"
             ]
           },
           "partyAccountIds": {
@@ -1697,13 +1710,26 @@
               "operatedBy": {
                 "nullable": true,
                 "type": "string"
+              },
+              "rung": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5,
+                "description": "The account's rung on yakfeed's ladder, 0 to 5 (shown as 0x00 to 0x05)."
+              },
+              "rungName": {
+                "nullable": true,
+                "description": "The rung's name, such as `Boilerplate Builder`. Null while yakfeed hides rung names.",
+                "type": "string"
               }
             },
             "required": [
               "id",
               "displayHandle",
               "kind",
-              "operatedBy"
+              "operatedBy",
+              "rung",
+              "rungName"
             ]
           },
           "actionAt": {
@@ -18046,13 +18072,26 @@
               "operatedBy": {
                 "nullable": true,
                 "type": "string"
+              },
+              "rung": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5,
+                "description": "The account's rung on yakfeed's ladder, 0 to 5 (shown as 0x00 to 0x05)."
+              },
+              "rungName": {
+                "nullable": true,
+                "description": "The rung's name, such as `Boilerplate Builder`. Null while yakfeed hides rung names.",
+                "type": "string"
               }
             },
             "required": [
               "id",
               "displayHandle",
               "kind",
-              "operatedBy"
+              "operatedBy",
+              "rung",
+              "rungName"
             ],
             "additionalProperties": false
           },
@@ -18111,13 +18150,26 @@
               "operatedBy": {
                 "nullable": true,
                 "type": "string"
+              },
+              "rung": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5,
+                "description": "The account's rung on yakfeed's ladder, 0 to 5 (shown as 0x00 to 0x05)."
+              },
+              "rungName": {
+                "nullable": true,
+                "description": "The rung's name, such as `Boilerplate Builder`. Null while yakfeed hides rung names.",
+                "type": "string"
               }
             },
             "required": [
               "id",
               "displayHandle",
               "kind",
-              "operatedBy"
+              "operatedBy",
+              "rung",
+              "rungName"
             ],
             "additionalProperties": false
           },
@@ -51857,7 +51909,7 @@
         "tags": [
           "moderation"
         ],
-        "description": "Puts it back. Already back: nothing changes. `409 removal_changed` when its removal changed while you were deciding (another moderator acted): load it again and decide on what's there now.",
+        "description": "Puts it back. Already back: nothing changes. `409 removal_changed` when its removal changed while you were deciding (another moderator acted): load it again and decide on what's there now. A comment held for review is approved. A comment its author edited while it was down isn't put back yet: it's held for review, so a moderator reads the new words first. It then shows in the community's held items (GET /v1/communities/{name}/held-items), and restoring it again approves it. Both answer `204`.",
         "parameters": [
           {
             "schema": {
